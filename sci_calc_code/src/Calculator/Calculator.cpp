@@ -1,8 +1,5 @@
 #include "Calculator.h"
 
-int curtimesyntax = 0;
-bool state = false;
-
 Calculator::Calculator(int x, int y, int width, int height, Menu* calcMenu, InputBox* expressionInput) : UIElement(x, y, width, height) {
     this -> calcMenu = calcMenu;
     this -> expressionInput = expressionInput;
@@ -25,24 +22,14 @@ void Calculator::insertExpression() {
 }
 
 void Calculator::enter() {
-    if (!syntaxChecker.checkSyntax(this -> expressionInput -> getStr())) {
-        state = true;
-        curtimesyntax = millis();
+    const std::string input = this -> expressionInput -> getStr();
+    if (!syntaxChecker.checkSyntax(input)) {
+        // Show the error banner without blocking loop() so key scanning continues.
+        syntaxErrorUntil = millis() + 1200;
+        return;
     }
-    if (state) {
-        if (millis() - curtimesyntax > 200) {
-            state = false;
-        }
-        else {
-            draw();
-            u8g2.drawRFrame(70, 17, 76, 12, 2);
-            u8g2.drawStr(73, 24, "INVALID SYNTAX");
-            u8g2.sendBuffer();
-            delay(400);
-            return;
-        }
-    }
-    UIElement* ptr = new ExpressionBlock(0, 0, 196, 12, Expression(this -> expressionInput -> getStr(), RPNMode));
+
+    UIElement* ptr = new ExpressionBlock(0, 0, 196, 12, Expression(input, RPNMode), input);
     this -> calcMenu -> insertElement(ptr, ptr);
     this -> expressionInput -> clearStr();
     this -> calcMenu -> scrollDown();
@@ -60,7 +47,6 @@ void Calculator::draw() {
     }
    
     u8g2.drawStr(215, 24, ("Cur:" + calcLayout.getLayout().getName()).c_str());
-    std::string str = calcLayout.updateString();
     if (kb.getKey(4, 0).getIsPressed()) {
         u8g2.drawStr(215, 36, "SL");
 
@@ -75,6 +61,16 @@ void Calculator::draw() {
     else {
         u8g2.drawStr(215, 48, "DEG");
     }
+    if (this -> mode == 1) {
+        u8g2.drawStr(215, 60, "SL+ENT");
+    }
+    if (millis() < syntaxErrorUntil) {
+        u8g2.setDrawColor(0);
+        u8g2.drawRBox(70, 17, 76, 13, 2);
+        u8g2.setDrawColor(1);
+        u8g2.drawRFrame(70, 17, 76, 13, 2);
+        u8g2.drawStr(73, 24, "INVALID SYNTAX");
+    }
     u8g2.setDrawColor(1);
 }
 
@@ -84,6 +80,15 @@ void Calculator::update() {
         if (this -> calcMenu -> getSize() > 0) {
             this -> mode = !(this -> mode);
         }
+        return;
+    }
+    else if (str == "ENTER" && this -> mode == 1 && kb.getKey(4, 0).getIsPressed()) {
+        // Layer + Enter recalls the original formula for editing; clear clipboard so
+        // the previously copied result is not pasted over the input on the next frame.
+        auto* selected = static_cast<ExpressionBlock*>(this -> calcMenu -> getNode(this -> calcMenu -> getMenuPos()));
+        this -> expressionInput -> setStr(selected -> getInput());
+        this -> mode = 0;
+        clipboard = "";
         return;
     }
     else if (clipboard != "") {

@@ -11,9 +11,11 @@
 
 class ExpressionBlock : public UIElement {
     public:
-        ExpressionBlock(int x, int y, int width, int height, Expression expression);
+        // Keeps both the parsed expression (for the answer) and the original input string (for history).
+        ExpressionBlock(int x, int y, int width, int height, Expression expression, std::string inputText);
 
         std::string copyAns();
+        std::string getInput();
 
         void activate();
 
@@ -26,6 +28,7 @@ class ExpressionBlock : public UIElement {
         Text ans;
         Expression expression;
         std::string rawRes;
+        std::string input;
 };
 
 #endif

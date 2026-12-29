@@ -46,6 +46,8 @@ A calculator with a history clipboard that can do basic arithmetic (add, subtrac
 when inputting expressions, switch layer is needed to move the cursor left or right, whereas in the history menu(and all of the other menus), holding switch layer is not necessary to use the arrow keys.
 when in the history menu, use the arrow keys to navigate up/down, and press enter to copy the selected expression's answer to the input box.
 
+In the history menu, hold the layer switch and press Enter to replace the current input with the selected formula for editing.
+
 [Video Demo (Outdated)](https://user-images.githubusercontent.com/46639847/219936733-cb611f87-4cae-4c7e-8eed-b2f6bcc909a7.mp4)
 
 ### Macropad

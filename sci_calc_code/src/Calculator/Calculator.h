@@ -28,6 +28,7 @@ class Calculator : public UIElement {
         Menu* calcMenu;
         InputBox* expressionInput;
         bool mode; //0: input mode 1: navigate mode
+        unsigned long syntaxErrorUntil = 0; // millis() deadline for the INVALID SYNTAX banner
 };
 
 #endif

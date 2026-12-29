@@ -190,10 +190,9 @@ std::string convertToString(Token t) {
 }
 
 std::string numToStr(long double x) {
-    float tmp = float(x);
     std::ostringstream ss;
     ss.precision(6);
-    ss << tmp;
+    ss << x;
 
     return ss.str();
 }

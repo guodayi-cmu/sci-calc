@@ -1,5 +1,6 @@
 #include "Animation.h"
 
+#include <memory>
 
 /*
 ANIMATION ENGINE:
@@ -439,18 +440,19 @@ void Animation::animate() {
     }
 }
 
-std::map <UIElement*, Animation*> animationsUI; // A map that stores which UIElement corresponds to which Animation object
-std::map <int*, Animation*> animationsInt; // A map that stores which animated int corresponds to which Animation object
+// Use unique_ptr so replaced and completed animations are freed automatically.
+static std::map<UIElement*, std::unique_ptr<Animation>> animationsUI;
+static std::map<int*, std::unique_ptr<Animation>> animationsInt;
 std::list <UIElement*> tmpAnimationUI; // A list of UIElements that need animating
 int durationWhole = 0;
 
 // An element might have multiple animations added to it at once, this mapping procedure makes sure that only the latest animation gets animated
 void insertAnimation(Animation* animation) {
     if (animation -> getTargetElement() != nullptr) {
-        animationsUI[animation -> getTargetElement()] = animation;
+        animationsUI[animation -> getTargetElement()].reset(animation);
     }
     else {
-        animationsInt[animation -> getTargetVal()] = animation;
+        animationsInt[animation -> getTargetVal()].reset(animation);
     }   
 }
 

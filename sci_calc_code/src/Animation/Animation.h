@@ -49,8 +49,6 @@ class Animation {
         bool isStarted, isFinished, isAnimating;
 };
 
-extern std::map <UIElement*, Animation*> animationsUI;
-extern std::map <int*, Animation*> animationsInt;
 extern std::list <UIElement*> tmpAnimationUI;
 
 

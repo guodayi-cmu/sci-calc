@@ -116,7 +116,14 @@ std::string InputBox::getStr() {
 }
 
 void InputBox::setStr(std::string str) {
-    this -> str = str;
+    // Keep cursor and scroll offset consistent with the end of the new text.
+    this -> str = std::move(str);
+    const int length = this -> str.size();
+    this -> cursorPos = min(length, this -> maxChar);
+    this -> strPos = length - this -> cursorPos;
+    this -> cursor.changeTarget(this -> targetX + 1 + 5 * this -> cursorPos,
+                                 this -> cursor.getTargetY(), this -> cursor.getWidth(),
+                                 this -> cursor.getHeight(), 100);
 }
 
 void InputBox::clearStr() {

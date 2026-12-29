@@ -75,12 +75,12 @@ void Menu::deactivate() {
 
 void Menu::aniIn() {
     insertAnimation(new Animation(this, INDENT, this -> activeX, this -> activeY, 500));
-    insertAnimation(new Animation(&(this -> scrollBar), INDENT, this -> targetX + this -> width - 6, this -> targetY + 5 + (float(getMenuPos()) / float(this -> getSize()) * (this -> height - 10)), 500));
-    //insertAnimation(new Animation(this -> scrollBar, this -> targetX + this -> width - 6, ));
     for (int cnt = 0; cnt < int(this -> subElements.size()); cnt++) {
         insertAnimation(new Animation(subElements[cnt], INDENT, this -> targetX + 5, this -> targetY + (cnt - this -> menuPos) * 12 + 12, 500));
     }
+    // Only animate the scrollbar when the menu is non-empty to avoid dividing by zero.
     if (this -> getSize() != 0) {
+        insertAnimation(new Animation(&(this -> scrollBar), INDENT, this -> targetX + this -> width - 6, this -> targetY + 5 + (float(getMenuPos()) / float(this -> getSize()) * (this -> height - 10)), 500));
         this -> cursor.changeTarget(subElements[this -> cursorPos + this -> menuPos], 500);
     }
 }
@@ -94,9 +94,9 @@ void Menu::aniOut() {
     insertTmpAnimationPointer(this);
     if (this -> getSize() != 0) {
         this -> cursor.changeTarget(subElements[this -> cursorPos + this -> menuPos], 500);
+        insertAnimation(new Animation(&(this -> scrollBar), INDENTINV, this -> targetX + this -> width - 6, this -> targetY + 5 + (float(getMenuPos()) / float(this -> getSize()) * (this -> height - 10)), 500));
+        insertTmpAnimationPointer(&(this -> scrollBar));
     }
-    insertAnimation(new Animation(&(this -> scrollBar), INDENTINV, this -> targetX + this -> width - 6, this -> targetY + 5 + (float(getMenuPos()) / float(this -> getSize()) * (this -> height - 10)), 500));
-    insertTmpAnimationPointer(&(this -> scrollBar));
 }
 
 void Menu::insertElement(UIElement* targetElement, UIElement* linkElement) {
@@ -264,7 +264,9 @@ void Menu::update() {
         aniOut();
 
         while (!tmpAnimationUI.empty()) {
-            this -> scrollBar.setY(this -> y + 5 + (float(getMenuPos()) / float(this -> getSize()) * (this -> height - 10)));
+            if (this -> getSize() > 0) {
+                this -> scrollBar.setY(this -> y + 5 + (float(getMenuPos()) / float(this -> getSize()) * (this -> height - 10)));
+            }
             u8g2.setDrawColor(0);
             u8g2.drawBox(0, 0, 210, 64);
             u8g2.setDrawColor(1);
